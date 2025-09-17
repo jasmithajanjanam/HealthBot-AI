@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>HealthBot AI</title>
+  <style>
+    body {
+      background: linear-gradient(to right, #e3f2fd, #e1f5fe);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 30px;
+    }
+    #chatbox {
+      border: 2px solid #0097a7;
+      border-radius: 15px;
+      padding: 15px;
+      height: 400px;
+      overflow-y: auto;
+      background-color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .user, .bot {
+      margin: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      max-width: 70%;
+      font-size: 16px;
+    }
+    .user {
+      background-color: #c8e6c9;
+      text-align: right;
+      margin-left: auto;
+    }
+    .bot {
+      background-color: #fff9c4;
+      text-align: left;
+    }
+    input {
+      padding: 10px;
+      width: 70%;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      padding: 10px 15px;
+      background-color: #00acc1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #007c91;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🤖 HealthBot AI</h2>
+  <div>
+    <input type="text" id="username" placeholder="Enter your name" />
+    <button onclick="startChat()">Start</button>
+  </div>
+  <div id="chatbox"></div>
+  <div id="messageArea" style="display:none; margin-top:10px;">
+    <input type="text" id="msg" placeholder="Type your message..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    let userName = "";
+    let askedDay = false;
+
+    const healthResponses = [
+      { keywords: ["fever"], response: "Take rest, drink fluids, and use paracetamol 💊. You should feel better in 1-2 days." },
+      { keywords: ["headache"], response: "Try to rest in a dark room and stay hydrated 💆‍♀️. Use a mild painkiller if needed." },
+      { keywords: ["cold"], response: "Keep warm, take steam inhalation, and drink warm fluids 🤧." },
+      { keywords: ["cough"], response: "Use cough syrup or honey lemon tea 🍯. See a doctor if it persists." },
+      { keywords: ["vomiting"], response: "Stay hydrated. Use ORS and avoid solid foods for a while 🤢." },
+      { keywords: ["diarrhea"], response: "Drink ORS, avoid oily food. If severe, consult a doctor 💩." },
+      { keywords: ["stomach pain", "abdominal pain"], response: "Avoid spicy food, take rest. If it continues, please consult a doctor 🔥." },
+      { keywords: ["acidity"], response: "Try cold milk or antacid 🥛. Avoid spicy and oily foods." },
+      { keywords: ["allergy"], response: "Avoid allergens and use antihistamines if needed 🌸." },
+      { keywords: ["asthma"], response: "Use inhaler if prescribed and avoid triggers 🌬️. Consult a doctor if it worsens." },
+      { keywords: ["back pain"], response: "Do stretching exercises and take rest 🛌. Apply warm compress." },
+      { keywords: ["eye pain"], response: "Take a break from screens, and wash eyes with cold water 👁️." },
+      { keywords: ["ear pain"], response: "Don’t insert objects, apply warm compress. Consult a doctor if needed 👂." },
+      { keywords: ["leg pain"], response: "Massage gently, elevate legs. Stay hydrated 🦵." },
+      { keywords: ["tooth pain"], response: "Use a cold compress and clove oil. Visit dentist if pain persists 🦷." },
+      { keywords: ["burn"], response: "Cool with water, don’t apply ice. See doctor if serious 🔥." },
+      { keywords: ["wound", "cut"], response: "Clean with antiseptic and cover with a bandage 🩹." },
+      { keywords: ["fracture", "bone"], response: "Immobilize area and consult doctor immediately 🦴." },
+      { keywords: ["chest pain"], response: "Can be serious! Please consult a doctor immediately ❤️." },
+      { keywords: ["high bp", "blood pressure"], response: "Relax, reduce salt, monitor regularly. Doctor consultation advised ⚠️." },
+      { keywords: ["sugar", "diabetes"], response: "Monitor glucose, eat balanced meals 🍽️. Consult doctor for treatment." },
+      { keywords: ["skin rash"], response: "Apply soothing lotion or aloe vera. If spreading, consult doctor 🌿." },
+      { keywords: ["infection"], response: "Use prescribed antibiotics. Don’t self-medicate 🧫." },
+      { keywords: ["menstrual pain"], response: "Apply heat pad, rest, and drink warm water ♀️." },
+      { keywords: ["depression", "mental"], response: "It’s okay to not feel okay 🧠. Please talk to someone or consult a professional." }
+    ];
+
+    function startChat() {
+      userName = document.getElementById("username").value.trim();
+      if (userName) {
+        document.getElementById("chatbox").innerHTML = "";
+        addBotMessage(`Hello ${userName}, how are you today? 😊`);
+        document.getElementById("messageArea").style.display = "block";
+      }
+    }
+
+    function sendMessage() {
+      const msg = document.getElementById("msg").value.trim();
+      if (!msg) return;
+
+      addUserMessage(msg);
+      document.getElementById("msg").value = "";
+
+      const lowerMsg = msg.toLowerCase();
+      let response = "";
+
+      if (lowerMsg.includes("fine")) {
+        response = `I'm glad to hear that, ${userName}! 😊`;
+      } else if (lowerMsg.includes("not good") || lowerMsg.includes("bad") || lowerMsg.includes("low") || lowerMsg.includes("sad")) {
+        response = `Oh what happened, ${userName}? 😟 How was your day?`;
+        askedDay = true;
+      } else if (askedDay && (lowerMsg.includes("good") || lowerMsg.includes("nice") || lowerMsg.includes("great"))) {
+        response = `That’s nice to hear! 🌟 Take some rest and stay positive.`;
+        askedDay = false;
+      } else if (askedDay && (lowerMsg.includes("boring") || lowerMsg.includes("bad") || lowerMsg.includes("worst"))) {
+        response = `Ohh it’s okay, don’t worry! Better days will come 🌈`;
+        askedDay = false;
+      } else if (lowerMsg.includes("thank")) {
+        response = `It's okay ${userName}, take care! 🫶`;
+      } else {
+        let matched = false;
+        for (let item of healthResponses) {
+          for (let keyword of item.keywords) {
+            if (lowerMsg.includes(keyword)) {
+              response = item.response;
+              matched = true;
+              break;
+            }
+          }
+          if (matched) break;
+        }
+
+        if (!matched) {
+          response = `Okay! If you have any health issue, come and ask me freely 😊`;
+        }
+      }
+
+      addBotMessage(response);
+    }
+
+    function addUserMessage(text) {
+      const div = document.createElement("div");
+      div.className = "user";
+      div.innerText = text;
+      document.getElementById("chatbox").appendChild(div);
+      scrollDown();
+    }
+
+    function addBotMessage(text) {
+      const div = document.createElement("div");
+      div.className = "bot";
+      div.innerText = text;
+      document.getElementById("chatbox").appendChild(div);
+      scrollDown();
+    }
+
+    function scrollDown() {
+      const chatbox = document.getElementById("chatbox");
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+  </script>
+
+</body>
+</html>
